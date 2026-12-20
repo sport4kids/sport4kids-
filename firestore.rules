@@ -1,0 +1,49 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Emailul președintelui. Trebuie să fie același cu ownerEmail din config.js.
+    function ownerEmail() { return 'ruslan.ababei@gmail.com'; }
+
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function isOwner() {
+      return signedIn() && request.auth.token.email.lower() == ownerEmail();
+    }
+    function allowed() {
+      return isOwner() || (signedIn() &&
+        exists(/databases/$(database)/documents/access/$(request.auth.token.email.lower())));
+    }
+
+    // Lista emailurilor cu acces: doar președintele o modifică; fiecare își poate citi propriul rând.
+    match /access/{email} {
+      allow read: if isOwner() || (signedIn() && request.auth.token.email.lower() == email);
+      allow write: if isOwner();
+    }
+
+    // Doar președintele: plăți, contacte părinți, mesaje trimise.
+    match /payments/{id} { allow read, write: if isOwner(); }
+    match /contacts/{id} { allow read, write: if isOwner(); }
+    match /sent/{id}     { allow read, write: if isOwner(); }
+
+    // Toți antrenorii citesc, doar președintele modifică.
+    match /subs/{id}      { allow read: if allowed(); allow write: if isOwner(); }
+    match /groups/{id}    { allow read: if allowed(); allow write: if isOwner(); }
+    match /locations/{id} { allow read: if allowed(); allow write: if isOwner(); }
+    match /trainers/{id}  { allow read: if allowed(); allow write: if isOwner(); }
+    match /meta/{id}      { allow read: if allowed(); allow write: if isOwner(); }
+
+    // Fiecare antrenor își leagă singur contul de numele lui.
+    match /who/{uid} {
+      allow read: if allowed();
+      allow write: if isOwner() || (allowed() && request.auth.uid == uid);
+    }
+
+    // Abonați și prezențe: citesc și scriu toți antrenorii cu acces.
+    match /members/{id} { allow read, write: if allowed(); }
+    match /att/{id}     { allow read, write: if allowed(); }
+
+    match /{other=**} { allow read, write: if false; }
+  }
+}

@@ -1,0 +1,96 @@
+/* Același aspect ca widgetul de pe ecranul telefonului: fundal de bazin închis, verde neon, text alb-verzui; la fel în mod luminos și întunecat */
+:root {
+  --bg: #12160f; --card: #232b1d; --ink: #f4f7ef; --mute: #b9bdb3; --line: #36422e;
+  --acc: #8ce600; --onacc: #12160f; --ok: #5fcf8a; --warn: #f0a84a; --bad: #ff8a80;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+/* doar derulare sus-jos: nimic nu depășește lățimea ecranului */
+html { overflow-x: hidden; max-width: 100%; }
+img { max-width: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 400 16px/1.45 -apple-system, system-ui, "SF Pro Text", Figtree, "Segoe UI", Roboto, sans-serif;
+}
+.wrap {
+  max-width: 680px; margin: 0 auto;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 14px calc(56px + env(safe-area-inset-bottom, 0px));
+}
+h1 { font-size: 20px; margin: 0; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.brand { display: grid; gap: 4px; justify-items: start; }
+.plate { display: inline-block; background: #fff; border-radius: 14px; padding: 4px 10px; }
+.logo { display: block; height: 52px; width: auto; max-width: 100%; }
+h2 { font-size: 17px; font-weight: 700; color: var(--acc); margin: 22px 0 6px; }
+.row h2 { margin: 0; }
+.mute { color: var(--mute); }
+.sm { font-size: 13px; }
+.blk { display: block; }
+.big { font-size: 20px; font-weight: 700; }
+.grow { flex: 1; min-width: 0; }
+.row { display: flex; align-items: center; gap: 10px; }
+.wr { flex-wrap: wrap; }
+.col { display: grid; gap: 2px; justify-items: end; }
+.top { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 10px 0; }
+.tab, .btn.tab { padding: 8px 2px; font-size: 13px; min-width: 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px; margin: 10px 0; }
+.btn {
+  font: inherit; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  border-radius: 999px; padding: 8px 16px; min-height: 42px; cursor: pointer;
+  text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+}
+.btn.p, .btn.on, .tab.on { background: var(--acc); color: var(--onacc); border-color: var(--acc); font-weight: 600; }
+.btn.d { color: var(--bad); }
+.big-btn { min-width: 118px; min-height: 52px; font-weight: 500; }
+.lnk { font: inherit; font-size: 13px; background: none; border: 0; color: var(--mute); text-decoration: underline; padding: 6px 2px; cursor: pointer; }
+input, select, textarea {
+  font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 12px; padding: 8px 12px; min-height: 42px; max-width: 100%;
+}
+input.full { width: 100%; }
+label { display: grid; gap: 4px; font-size: 13px; color: var(--mute); min-width: 0; }
+label input, label select { width: 100%; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.check { display: flex; flex-direction: row; align-items: center; gap: 8px; font-size: 14px; color: var(--ink); }
+.check input { width: 22px; min-height: 22px; height: 22px; }
+.gbtn { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.cnt { text-align: right; white-space: nowrap; font-size: 18px; }
+.st { font-size: 14px; font-weight: 500; }
+.ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+.dots { display: flex; gap: 3px; flex-wrap: wrap; margin-top: 6px; }
+.dots i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--acc); }
+.dots i.f { background: var(--acc); }
+.dots i.x { background: var(--bad); border-color: var(--bad); }
+.sub { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }
+.hs { font-size: 14px; padding: 2px 0; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0 10px; }
+.kpi b { display: block; font-size: 24px; line-height: 1.2; }
+.kpi span { display: block; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { padding: 7px 4px; text-align: left; border-bottom: 1px solid var(--line); }
+th:not(:first-child), td:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+th { font-weight: 500; color: var(--mute); font-size: 13px; }
+.tot td { font-weight: 700; border-bottom: 0; }
+.empty { color: var(--mute); text-align: center; padding: 22px 6px; }
+.msg { min-height: 1.4em; color: var(--warn); font-size: 14px; margin: 8px 0; position: sticky; bottom: 8px; }
+.msgbox { width: 100%; font-size: 14px; line-height: 1.4; margin: 8px 0; resize: vertical; }
+.note { font-size: 13px; color: var(--mute); margin: 6px 0; }
+.item { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.item:last-child { border-bottom: 0; }
+.banner { background: var(--card); border: 1px dashed var(--acc); border-radius: 18px; padding: 12px 14px; margin: 10px 0; }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+
+/* ecran de autentificare */
+#s4k-auth { position: fixed; inset: 0; z-index: 50; background: var(--bg); overflow-y: auto; display: flex; align-items: flex-start; justify-content: center; padding: calc(24px + env(safe-area-inset-top, 0px)) 16px 24px; }
+#s4k-auth[hidden] { display: none; }
+.auth-card { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 12px; }
+.auth-logo { width: 100%; max-width: 280px; margin: 8px auto 4px; background: #fff; border-radius: 14px; padding: 8px 12px; }
+.auth-card h1 { font-size: 22px; text-align: center; }
+.auth-card label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--mute); }
+.auth-card input { font-size: 16px; }
+.auth-note { margin: 0; text-align: center; color: var(--mute); font-size: 14px; }
+.auth-err { min-height: 20px; color: var(--bad); font-size: 14px; text-align: center; }
+#s4k-toast { position: fixed; left: 12px; right: 12px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 60; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; text-align: center; }
+#s4k-toast[hidden] { display: none; }
+.auth-links { display: flex; justify-content: space-between; gap: 12px; }
