@@ -189,16 +189,17 @@ function setupImport(write) {
   document.addEventListener('click', async e => {
     const b = e.target.closest && e.target.closest('[data-act="impdata"]');
     if (!b) return;
-    const inp = document.getElementById('imp-file'), out = document.getElementById('imp-out');
+    const inp = document.getElementById('imp-file'), out = document.getElementById('imp-out'), ta = document.getElementById('imp-text');
     const say = t => {
       if (out) out.textContent = t;
       let tt = document.getElementById('s4k-toast');
       if (!tt) { tt = document.createElement('div'); tt.id = 's4k-toast'; tt.setAttribute('role', 'status'); document.body.appendChild(tt); }
       tt.textContent = t; tt.hidden = false; clearTimeout(say.t); say.t = setTimeout(() => { tt.hidden = true; }, 6000);
     };
-    if (!inp || !inp.files || !inp.files[0]) return say('Alege mai întâi fișierul cu date.');
+    const hasFile = inp && inp.files && inp.files[0], hasText = ta && ta.value.trim();
+    if (!hasFile && !hasText) return say('Alege fișierul sau lipește textul cu date.');
     try {
-      const json = JSON.parse(await inp.files[0].text());
+      const json = JSON.parse(hasFile ? await inp.files[0].text() : ta.value);
       const rows = [];
       IMPORT_COLS.forEach(c => Object.entries(json[c] || {}).forEach(([id, data]) => {
         if (data && typeof data === 'object') rows.push({ col: c, id, data });
@@ -207,6 +208,7 @@ function setupImport(write) {
       say('Se importă ' + rows.length + ' înregistrări…');
       await write(rows);
       say('Gata: ' + rows.length + ' înregistrări importate.');
+      if (ta) ta.value = '';
     } catch (err) { say('Importul nu a reușit. Verifică fișierul.'); }
   });
 }

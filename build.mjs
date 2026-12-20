@@ -5,7 +5,7 @@ import { build } from 'esbuild';
 
 const root = path.dirname(new URL(import.meta.url).pathname);
 const src = p => path.join(root, 'src', p);
-const out = path.join(root, 'docs');
+const out = path.join(root, 'dist');
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 
@@ -34,7 +34,7 @@ rep("const A = {\n", `const A = {
 const oldAcc = js.slice(js.indexOf("  <h2>Acces pentru antrenori</h2>"), js.indexOf("</div></div>`;\n}\n\n/* ---------- randare"));
 if (!oldAcc.includes('Contributor')) throw new Error('Nu găsesc cardul de acces');
 js = js.replace(oldAcc, () => `  <h2>Acces pentru antrenori</h2><div class="card">\${Object.entries(S.access).sort((a, b) => a[0].localeCompare(b[0])).map(([id, a]) => \`<div class="row" style="margin:6px 0"><span class="grow">\${esc(a.e)}</span><button class="btn d" data-act="delacc" data-id="\${esc(id)}">\${U.conf === 'a' + id ? 'Sigur?' : 'Șterge'}</button></div>\`).join('') || '<div class="mute sm">Niciun antrenor adăugat încă.</div>'}<div class="row" style="margin-top:10px"><input id="acc-new" type="email" class="grow" placeholder="Email antrenor" autocomplete="off" autocapitalize="off" data-keep="accnew" data-go="accb"><button id="accb" class="btn p" data-act="addacc">Adaugă</button></div><div class="note">Antrenorul își face cont în aplicație cu acest email, confirmă mesajul primit și își alege numele din listă. Nu vede plățile, contactele părinților sau rapoartele.</div></div>
-  <h2>Mutare date</h2><div class="card"><div class="note">Importă fișierul cu datele de până acum. Datele din fișier înlocuiesc înregistrările cu aceleași coduri.</div><div class="row wr" style="margin-top:8px"><input id="imp-file" type="file" accept=".json,application/json" class="grow"><button class="btn p" data-act="impdata">Importă</button></div><div id="imp-out" class="note" role="status">`);
+  <h2>Mutare date</h2><div class="card"><div class="note">Importă fișierul cu datele de până acum. Datele din fișier înlocuiesc înregistrările cu aceleași coduri.</div><textarea id="imp-text" rows="4" class="full" placeholder="Sau lipește aici textul din fișier" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-top:8px"></textarea><div class="row wr" style="margin-top:8px"><input id="imp-file" type="file" accept=".json,application/json" class="grow"><button class="btn p" data-act="impdata">Importă</button></div><div id="imp-out" class="note" role="status">`);
 
 // 4) texte care vorbeau despre Claude / Share
 rep("Invită antrenorii din meniul Share al aplicației.", "Adaugă emailurile antrenorilor la Acces pentru antrenori.");
