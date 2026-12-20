@@ -1,2 +1,4 @@
 node_modules
 dist
+src/app.js
+src/entry.js

@@ -5,7 +5,7 @@ import { build } from 'esbuild';
 
 const root = path.dirname(new URL(import.meta.url).pathname);
 const src = p => path.join(root, 'src', p);
-const out = path.join(root, 'dist');
+const out = path.join(root, 'docs');
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 
