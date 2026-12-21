@@ -64,7 +64,7 @@ service cloud.firestore {
         && txt(request.resource.data.al, 1000) && txt(request.resource.data.c1, 300) && txt(request.resource.data.c2, 300)
         && txt(request.resource.data.pick, 300) && txt(request.resource.data.grp, 400) && txt(request.resource.data.sig, 200)
         && request.resource.data.sw in ['0', '1', '2'] && request.resource.data.fear in ['da', 'nu']
-        && request.resource.data.sub in ['4', '8'] && request.resource.data.pay in ['numerar', 'transfer', 'card']
+        && request.resource.data.sub in ['4', '8', 'p'] && request.resource.data.pay in ['numerar', 'transfer', 'card']
         && request.resource.data.p1 in ['da', 'nu'] && request.resource.data.p2 in ['da', 'nu'] && request.resource.data.p3 in ['da', 'nu']
         && request.resource.data.dec == true && request.resource.data.acc == true);
       allow update, delete: if isOwner();

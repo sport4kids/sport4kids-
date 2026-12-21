@@ -8,7 +8,7 @@ U.ct = null; U.cform = null; U.cview = null; U.cseen = 0;
 try { U.cseen = +localStorage.getItem('s4k-cseen') || 0; } catch (e) { /* fără stocare locală */ }
 const CT_SW = { '0': 'deloc', '1': 'puțin', '2': 'bine' };
 const CT_YN = { da: 'DA', nu: 'NU' };
-const CT_SUB = { '4': '4 ședințe pe lună – 400 lei (100 lei/ședință)', '8': '8 ședințe pe lună – 600 lei (75 lei/ședință)' };
+const CT_SUB = { '4': '4 ședințe pe lună – 400 lei (100 lei/ședință)', '8': '8 ședințe pe lună – 600 lei (75 lei/ședință)', 'p': 'Performanță: 20 de ședințe pe lună (5 pe săptămână) – 800 lei (40 lei/ședință)' };
 const CT_PAY = { numerar: 'numerar', transfer: 'transfer', card: 'card' };
 const ctHas = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const ctTime = t => (t ? new Date(t).toLocaleString('ro-RO', { dateStyle: 'short', timeStyle: 'short' }) : '');
@@ -141,7 +141,7 @@ function vContracts() {
   const miss = [];
   Object.values(S.parents).forEach(p => p.kids.forEach(k => { if (!S.contracts[k] && S.members[k]) miss.push([S.members[k].name, p.e]); }));
   miss.sort((a, b) => a[0].localeCompare(b[0], 'ro'));
-  const rows = list.map(([id, c]) => `<div class="card"><div class="row"><div class="grow"><b>${esc(c.kid)}</b>${c.t > U.cseen ? ' <span class="warn sm">nou</span>' : ''}<div class="note">Părinte: ${esc(c.par)}. ${esc(ctTime(c.t))}${c.sub ? '. ' + esc(c.sub) + ' ședințe' : ''}</div></div><button class="btn" data-act="ctopen" data-id="${esc(id)}">Deschide</button></div></div>`).join('');
+  const rows = list.map(([id, c]) => `<div class="card"><div class="row"><div class="grow"><b>${esc(c.kid)}</b>${c.t > U.cseen ? ' <span class="warn sm">nou</span>' : ''}<div class="note">Părinte: ${esc(c.par)}. ${esc(ctTime(c.t))}${c.sub ? '. ' + esc(c.sub === 'p' ? 'Performanță' : c.sub + ' ședințe') : ''}</div></div><button class="btn" data-act="ctopen" data-id="${esc(id)}">Deschide</button></div></div>`).join('');
   return `<h2>Contracte (${list.length})</h2>${rows || '<p class="empty">Niciun contract completat încă. Părinții îl completează din contul lor.</p>'}
   ${miss.length ? `<h2>Fără contract (${miss.length})</h2><div class="card">${miss.map(([n, e]) => `<div class="item"><span>${esc(n)}</span><span class="mute sm">${esc(e)}</span></div>`).join('')}<div class="note">Copii ai căror părinți au acces în aplicație, dar nu au completat încă contractul.</div></div>` : ''}`;
 }
