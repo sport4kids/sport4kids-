@@ -5,6 +5,7 @@ import { build } from 'esbuild';
 
 const root = path.dirname(new URL(import.meta.url).pathname);
 const src = p => path.join(root, 'src', p);
+const STAMP = Date.now().toString(36);
 const out = path.join(root, 'docs');
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
@@ -61,7 +62,8 @@ html = html
   .replace(/<meta name="claude:search"[^>]*>\n?/, '')
   .replace('<link rel="apple-touch-icon" sizes="512x512" href="icon.png">', '<link rel="apple-touch-icon" href="apple-touch-icon.png">\n<link rel="manifest" href="manifest.webmanifest">\n<meta name="theme-color" content="#12160f">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="Sport4Kids">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">')
   .replace('<link rel="icon" type="image/png" href="icon.png">', '<link rel="icon" type="image/png" href="icon-192.png">')
-  .replace('<script src="app.js"></script>', '<script src="config.js"></script>\n<script src="app.js"></script>');
+  .replace('href="style.css"', 'href="style.css?v=' + STAMP + '"')
+  .replace('<script src="app.js"></script>', '<script src="config.js?v=' + STAMP + '"></script>\n<script src="app.js?v=' + STAMP + '"></script>');
 if (!html.includes('config.js') || !html.includes('manifest.webmanifest')) throw new Error('index.html nu a fost modificat corect');
 fs.writeFileSync(path.join(out, 'index.html'), html);
 
@@ -87,3 +89,13 @@ for (const f of ['logo.png', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.p
   fs.copyFileSync(src(f), path.join(out, f));
 }
 console.log('Gata: ' + fs.readdirSync(out).join(', '));
+
+// service worker cu versiune proprie la fiecare build, ca telefonul să ia imediat varianta nouă
+{
+  const f = path.join(out, 'sw.js');
+  let w = fs.readFileSync(f, 'utf8');
+  w = w.replace("const V = 's4k-v1';", "const V = 's4k-" + STAMP + "';")
+       .replace("fetch(r).then(", "fetch(r, { cache: 'no-store' }).then(");
+  if (!w.includes(STAMP) || !w.includes('no-store')) throw new Error('sw.js nu a fost actualizat');
+  fs.writeFileSync(f, w);
+}
