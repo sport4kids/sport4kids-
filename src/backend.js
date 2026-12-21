@@ -267,7 +267,7 @@ const be = CFG.demo ? startDemo() : startFirebase();
 window.claude = {
   use: async (name) => {
     if (name === 'db') { await be.ready; return be.db; }
-    if (name === 'user') { const m = await be.ready; return { isOwner: async () => m.owner, id: async () => m.uid, trainer: async () => m.tr || '', role: async () => m.role || '', kids: async () => m.kids || [] }; }
+    if (name === 'user') { const m = await be.ready; return { isOwner: async () => m.owner, id: async () => m.uid, trainer: async () => m.tr || '', role: async () => m.role || '', kids: async () => m.kids || [], email: async () => m.email || '' }; }
     if (name === 'downloads') return downloads;
     return null;
   }

@@ -1,0 +1,42 @@
+[
+ [
+  "  requests: d => ({ e: str(d.e), name: str(d.name), ph: str(d.ph), t: +d.t || 0 })\n};",
+  "  requests: d => ({ e: str(d.e), name: str(d.name), ph: str(d.ph), t: +d.t || 0 }),\n  contracts: d => ({\n    e: str(d.e), m: str(d.m), t: +d.t || 0, cv: str(d.cv),\n    par: str(d.par), ph: str(d.ph), mail: str(d.mail), kid: str(d.kid), dob: DT.test(d.dob) ? d.dob : '',\n    sw: str(d.sw), fear: str(d.fear), al: str(d.al), c1: str(d.c1), c2: str(d.c2), pick: str(d.pick), grp: str(d.grp),\n    sub: str(d.sub), pay: str(d.pay), p1: str(d.p1), p2: str(d.p2), p3: str(d.p3),\n    dec: d.dec === true, acc: d.acc === true, sig: str(d.sig)\n  })\n};"
+ ],
+ [
+  "const PRIV = ['payments', 'contacts', 'sent', 'access', 'parents', 'requests'];",
+  "const PRIV = ['payments', 'contacts', 'sent', 'access', 'parents', 'requests', 'contracts'];"
+ ],
+ [
+  "['mesaje', 'Mesaje'], ['setari', 'Setări']]",
+  "['mesaje', 'Mesaje'], ['contracte', 'Contracte'], ['setari', 'Setări']]"
+ ],
+ [
+  "${k === 'setari' && Object.keys(S.requests).length",
+  "${k === 'contracte' && ctUnseen() ? ' (' + ctUnseen() + ')' : ''}${k === 'setari' && Object.keys(S.requests).length"
+ ],
+ [
+  "mesaje: vMessages, setari: vSettings }",
+  "mesaje: vMessages, contracte: vContracts, setari: vSettings }"
+ ],
+ [
+  "const A = {\n  aprq(b) {",
+  "const A = {\n  ...CTA,\n  aprq(b) {"
+ ],
+ [
+  "tab(b) { U.tab = b.dataset.v; U.gid = null;",
+  "tab(b) { if (U.tab === 'contracte') ctSeen(); U.ct = null; U.tab = b.dataset.v; U.gid = null;"
+ ],
+ [
+  "    R.need = R.kids.length;\n    R.kids.forEach(watchPk);",
+  "    try { R.email = R.user.email ? String(await R.user.email() || '').toLowerCase() : ''; } catch (e) { R.email = ''; }\n    R.need = R.kids.length * 2;\n    R.kids.forEach(watchPk);\n    R.kids.forEach(watchCt);"
+ ],
+ [
+  "  if (!R.kids.length) return head() + '<p class=\"empty\">Contul tău nu este legat încă de niciun copil.</p>';",
+  "  if (!R.kids.length) return head() + '<p class=\"empty\">Contul tău nu este legat încă de niciun copil.</p>';\n  if (U.cform && R.kids.includes(U.cform)) return vContractForm(U.cform);"
+ ],
+ [
+  "  return head() + nav + cards + ctr +",
+  "  return head() + nav + cards + R.kids.map(ctCard).join('') + ctr +"
+ ]
+]

@@ -1,6 +1,7 @@
 // Construiește aplicația independentă: aplică modificările minime pe codul original și o împachetează cu esbuild.
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { build } from 'esbuild';
 
 const root = path.dirname(new URL(import.meta.url).pathname);
@@ -38,7 +39,27 @@ js = js.replace(oldAcc, () => `  <h2>Acces pentru antrenori</h2><div class="card
   <h2>Mutare date</h2><div class="card"><div class="note">Importă fișierul cu datele de până acum. Datele din fișier înlocuiesc înregistrările cu aceleași coduri.</div><textarea id="imp-text" rows="4" class="full" placeholder="Sau lipește aici textul din fișier" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-top:8px"></textarea><div class="row wr" style="margin-top:8px"><input id="imp-file" type="file" accept=".json,application/json" class="grow"><button class="btn p" data-act="impdata">Importă</button></div><div id="imp-out" class="note" role="status">`);
 
 // 3b) antrenorul vede doar grupele lui
-for (const f of ['patches2.json', 'patches3.json']) for (const [a, b] of JSON.parse(fs.readFileSync(src(f), 'utf8'))) rep(a, b);
+for (const f of ['patches2.json', 'patches3.json', 'patches4.json']) for (const [a, b] of JSON.parse(fs.readFileSync(src(f), 'utf8'))) rep(a, b);
+
+// contracte: textele din fișă se iau direct din contract.html, ca să rămână identice cu cele din contract
+{
+  const html = fs.readFileSync(src('contract.html'), 'utf8');
+  const txt = h => h.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+  const para = lead => {
+    const m = html.match(new RegExp('<p><strong>' + lead + '</strong>([\\s\\S]*?)</p>'));
+    if (!m) throw new Error('Nu găsesc în contract paragraful: ' + lead);
+    return txt(m[1]);
+  };
+  const dec = para('Declarații\\.');
+  const gdpr = para('Datele dumneavoastră\\.');
+  const foto = [...html.matchAll(/<li>\s*<p>([^<]*?): ☐ DA ☐ NU<\/p>\s*<\/li>/g)].map(m => txt(m[1]));
+  if (foto.length !== 3) throw new Error('Nu găsesc cele 3 rânduri foto/video în contract');
+  const ctv = crypto.createHash('sha256').update(html).digest('hex').slice(0, 10);
+  const part = fs.readFileSync(src('contracts.part.js'), 'utf8')
+    .replace('__CTV__', () => ctv).replace('__CTDEC__', () => JSON.stringify(dec))
+    .replace('__CTGDPR__', () => JSON.stringify(gdpr)).replace('__CTFOTO__', () => JSON.stringify(foto));
+  rep('/* ---------- randare ---------- */', part + '\n/* ---------- randare ---------- */');
+}
 
 // 4) texte care vorbeau despre Claude / Share
 rep("Invită antrenorii din meniul Share al aplicației.", "Adaugă emailurile antrenorilor la Acces pentru antrenori.");

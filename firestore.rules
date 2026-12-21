@@ -47,6 +47,29 @@ service cloud.firestore {
       allow write: if allowed();
     }
 
+    function kidOfMine(id) { return signedIn() && exists(parentDoc()) && id in get(parentDoc()).data.kids; }
+    function txt(v, n) { return v is string && v.size() <= n; }
+
+    // Contracte completate de părinți: părintele îl creează o singură dată pentru copilul lui și nu-l mai poate modifica.
+    // Doar președintele le citește pe toate, le corectează sau le șterge. Antrenorii nu le văd.
+    match /contracts/{id} {
+      allow read: if isOwner() || kidOfMine(id);
+      allow create: if isOwner() || (kidOfMine(id)
+        && request.resource.data.keys().hasOnly(['e', 'm', 't', 'cv', 'par', 'ph', 'mail', 'kid', 'dob', 'sw', 'fear', 'al', 'c1', 'c2', 'pick', 'grp', 'sub', 'pay', 'p1', 'p2', 'p3', 'dec', 'acc', 'sig'])
+        && request.resource.data.keys().hasAll(['e', 'm', 't', 'cv', 'par', 'ph', 'mail', 'kid', 'dob', 'sw', 'fear', 'al', 'c1', 'c2', 'pick', 'grp', 'sub', 'pay', 'p1', 'p2', 'p3', 'dec', 'acc', 'sig'])
+        && request.resource.data.e == myEmail() && request.resource.data.m == id
+        && request.resource.data.t is number
+        && txt(request.resource.data.cv, 40) && txt(request.resource.data.par, 200) && txt(request.resource.data.ph, 40)
+        && txt(request.resource.data.mail, 200) && txt(request.resource.data.kid, 200) && txt(request.resource.data.dob, 10)
+        && txt(request.resource.data.al, 1000) && txt(request.resource.data.c1, 300) && txt(request.resource.data.c2, 300)
+        && txt(request.resource.data.pick, 300) && txt(request.resource.data.grp, 400) && txt(request.resource.data.sig, 200)
+        && request.resource.data.sw in ['0', '1', '2'] && request.resource.data.fear in ['da', 'nu']
+        && request.resource.data.sub in ['4', '8'] && request.resource.data.pay in ['numerar', 'transfer', 'card']
+        && request.resource.data.p1 in ['da', 'nu'] && request.resource.data.p2 in ['da', 'nu'] && request.resource.data.p3 in ['da', 'nu']
+        && request.resource.data.dec == true && request.resource.data.acc == true);
+      allow update, delete: if isOwner();
+    }
+
     // Doar președintele: plăți, contacte părinți, mesaje trimise.
     match /payments/{id} { allow read, write: if isOwner(); }
     match /contacts/{id} { allow read, write: if isOwner(); }
