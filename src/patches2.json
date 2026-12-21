@@ -1,0 +1,86 @@
+[
+ [
+  "access: d => ({ e: str(d.e) })",
+  "access: d => ({ e: str(d.e), tr: str(d.tr) })"
+ ],
+ [
+  "save('access', e, { e })",
+  "save('access', e, { e, tr: ($('#acc-trn') || {}).value || '' })"
+ ],
+ [
+  "const C = {\n",
+  "const C = {\n  acctr(v, el) { const id = el.dataset.id; if (S.access[id]) save('access', id, { e: S.access[id].e, tr: v }); },\n"
+ ],
+ [
+  "if (k && C[k]) C[k](e.target.value); });",
+  "if (k && C[k]) C[k](e.target.value, e.target); });"
+ ],
+ [
+  "<div class=\"row\" style=\"margin:6px 0\"><span class=\"grow\">${esc(a.e)}</span>",
+  "<div class=\"row wr\" style=\"margin:6px 0\"><span class=\"grow\">${esc(a.e)}</span><select aria-label=\"Antrenor\" data-chg=\"acctr\" data-id=\"${esc(id)}\">${selOpts(S.trainers, a.tr, 'Alege antrenorul')}</select>"
+ ],
+ [
+  "<div class=\"row\" style=\"margin-top:10px\"><input id=\"acc-new\" type=\"email\" class=\"grow\" placeholder=\"Email antrenor\" autocomplete=\"off\" autocapitalize=\"off\" data-keep=\"accnew\" data-go=\"accb\"><button id=\"accb\"",
+  "<div class=\"row wr\" style=\"margin-top:10px\"><input id=\"acc-new\" type=\"email\" class=\"grow\" placeholder=\"Email antrenor\" autocomplete=\"off\" autocapitalize=\"off\" data-keep=\"accnew\" data-go=\"accb\"><select id=\"acc-trn\" aria-label=\"Antrenor\" data-keep=\"accnew\">${selOpts(S.trainers, '', 'Alege antrenorul')}</select><button id=\"accb\""
+ ],
+ [
+  "Antrenorul își face cont în aplicație cu acest email, confirmă mesajul primit și își alege numele din listă. Nu vede plățile, contactele părinților sau rapoartele.",
+  "Alege pentru fiecare email antrenorul lui. Antrenorul își face cont cu acest email, confirmă mesajul primit și vede doar grupele lui. Fără antrenor ales, nu vede nicio grupă. Nu vede plățile, contactele părinților sau rapoartele."
+ ],
+ [
+  "const linked = Object.entries(S.who).filter(([, w]) => w.t === id).length;",
+  "const linked = Object.values(S.access).filter(a => a.tr === id).length;"
+ ],
+ [
+  "${linked === 1 ? 'cont legat' : 'conturi legate'}",
+  "${linked === 1 ? 'email legat' : 'emailuri legate'}"
+ ],
+ [
+  "${linked ? ' <button class=\"lnk\" data-act=\"unlink\" data-id=\"' + esc(id) + '\">Deconectează conturile</button>' : ''}",
+  ""
+ ],
+ [
+  "const R = { db: null, user: null,",
+  "const R = { tr: '', db: null, user: null,"
+ ],
+ [
+  "  try { R.uid = R.user ? await R.user.id() : null; } catch (e) { /* fără id */ }",
+  "  try { R.uid = R.user ? await R.user.id() : null; } catch (e) { /* fără id */ }\n  try { R.tr = R.user && R.user.trainer ? await R.user.trainer() : ''; } catch (e) { /* fără antrenor */ }"
+ ],
+ [
+  "  if (R.uid && S.who[R.uid]) id = S.who[R.uid].t;",
+  "  if (!R.owner) id = R.tr || '';\n  else if (R.uid && S.who[R.uid]) id = S.who[R.uid].t;"
+ ],
+ [
+  "<b>Bună, ${esc(trName(me))}</b></div><button class=\"lnk\" data-act=\"unme\">Nu sunt eu</button></div>`;",
+  "<b>Bună, ${esc(trName(me))}</b></div>${R.owner ? '<button class=\"lnk\" data-act=\"unme\">Nu sunt eu</button>' : ''}</div>`;"
+ ],
+ [
+  "  else if (tr.length) who = `",
+  "  else if (!R.owner) who = '<div class=\"card\"><b>Contul tău nu este legat încă de un antrenor.</b><div class=\"note\">Cere președintelui să te lege de numele tău în Setări. Până atunci nu vezi nicio grupă.</div></div>';\n  else if (tr.length) who = `"
+ ],
+ [
+  "const all = Object.entries(S.groups).sort(gsort);\n  const mine = all.filter(([, g]) => g.d === wd && hasTr(g, me));\n  const others = all.filter(([, g]) => g.d === wd && !hasTr(g, me));",
+  "const all = Object.entries(S.groups).filter(([, g]) => hasTr(g, me)).sort(gsort);\n  const mine = all.filter(([, g]) => g.d === wd);\n  const others = [];"
+ ],
+ [
+  "  if (!all.length) body = '<p class=\"empty\">Nu există grupe încă. Președintele le adaugă din panou.</p>';",
+  "  if (!me) body = '';\n  else if (!all.length) body = '<p class=\"empty\">Nu ai grupe încă. Președintele ți le atribuie din panou.</p>';"
+ ],
+ [
+  "U.showAll ? 'Ascunde celelalte grupe' : 'Celelalte grupe (' + rest.length + ')'",
+  "U.showAll ? 'Ascunde grupele din alte zile' : 'Grupele mele din alte zile (' + rest.length + ')'"
+ ],
+ [
+  "  if (!g) { U.gid = null; return owner ? vGroups() : vCoachHome(); }",
+  "  if (!g) { U.gid = null; return owner ? vGroups() : vCoachHome(); }\n  if (!owner && !hasTr(g, meTrainer())) { U.gid = null; return vCoachHome(); }"
+ ],
+ [
+  "const free = Object.keys(S.members).filter(m => !S.members[m].g.includes(gid)).sort(byName);",
+  "const mineG = Object.keys(S.groups).filter(k => hasTr(S.groups[k], meTrainer()));\n  const free = Object.keys(S.members).filter(m => !S.members[m].g.includes(gid) && (owner || S.members[m].g.some(x => mineG.includes(x)))).sort(byName);"
+ ],
+ [
+  "    if (id && S.members[id].g.includes(U.gid)) return flash('Este deja în această grupă.');",
+  "    if (id && S.members[id].g.includes(U.gid)) return flash('Este deja în această grupă.');\n    if (id && !(R.owner && !U.asCoach) && !S.members[id].g.some(x => S.groups[x] && hasTr(S.groups[x], meTrainer()))) return flash('Acest nume există deja în club. Cere președintelui să-l adauge în grupă.');"
+ ]
+]

@@ -116,12 +116,13 @@ function startFirebase() {
       if (!user) return loginScreen(auth, 'login');
       if (!user.emailVerified) return verifyScreen(auth, user);
       const email = String(user.email || '').toLowerCase();
+      let tr = '';
       if (email !== OWNER) {
         let ok = false;
-        try { ok = (await getDoc(doc(fs, 'access', email))).exists(); } catch (e) { ok = false; }
+        try { const s = await getDoc(doc(fs, 'access', email)); ok = s.exists(); tr = ok ? String((s.data() || {}).tr || '') : ''; } catch (e) { ok = false; }
         if (!ok) return noAccessScreen(auth, user, () => check(auth.currentUser));
       }
-      me = { uid: user.uid, email, owner: email === OWNER };
+      me = { uid: user.uid, email, owner: email === OWNER, tr };
       hidePanel();
       resolve(me);
     };
@@ -163,7 +164,7 @@ function startDemo() {
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* ignorat */ } };
   const emit = c => (listeners[c] || []).forEach(f => f());
   const q = new URLSearchParams(location.search);
-  const me = { uid: q.get('uid') || 'demo-uid', email: q.get('as') === 'trainer' ? 'antrenor@example.com' : 'owner@example.com', owner: q.get('as') !== 'trainer' };
+  const me = { uid: q.get('uid') || 'demo-uid', email: q.get('as') === 'trainer' ? 'antrenor@example.com' : 'owner@example.com', owner: q.get('as') !== 'trainer', tr: q.get('tr') || '' };
   const db = {
     collection: (c) => ({
       onSnapshot: (ok) => {
@@ -232,7 +233,7 @@ const be = CFG.demo ? startDemo() : startFirebase();
 window.claude = {
   use: async (name) => {
     if (name === 'db') { await be.ready; return be.db; }
-    if (name === 'user') { const m = await be.ready; return { isOwner: async () => m.owner, id: async () => m.uid }; }
+    if (name === 'user') { const m = await be.ready; return { isOwner: async () => m.owner, id: async () => m.uid, trainer: async () => m.tr || '' }; }
     if (name === 'downloads') return downloads;
     return null;
   }
