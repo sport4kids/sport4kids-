@@ -111,9 +111,10 @@ function noAccessScreen(auth, user, recheck, fs) {
     if (ph.replace(/\D/g, '').length < 9) return say('Scrie un număr de telefon valid.');
     $p('#a-req').disabled = true;
     try {
+      try { await user.getIdToken(true); } catch (e) { /* fără internet */ }
       await setDoc(doc(fs, 'requests', email), { e: email, name: name.slice(0, 200), ph: ph.slice(0, 40), t: Date.now() });
       say('Cererea a fost trimisă. Când președintele o aprobă, apasă „Verifică din nou”.', true);
-    } catch (e) { say('Nu s-a putut trimite. Încearcă din nou.'); }
+    } catch (e) { say('Nu s-a putut trimite (' + ((e && (e.code || e.message)) || 'eroare') + '). Apasă „Ieșire”, intră din nou cu emailul tău și încearcă iar.'); }
     const bt = $p('#a-req'); if (bt) bt.disabled = false;
   };
   $p('#a-ck').onclick = recheck;
@@ -147,7 +148,13 @@ function startFirebase() {
             if (p.exists()) { ok = true; role = 'parent'; kids = ((p.data() || {}).kids || []).map(String); }
           } catch (e) { /* nu e părinte */ }
         }
-        if (!ok) return noAccessScreen(auth, user, () => check(auth.currentUser), fs);
+        if (!ok && !user.s4kRefreshed) {
+          /* după confirmarea emailului, autorizarea veche mai spune „neconfirmat”: o reîmprospătăm o dată și verificăm din nou */
+          user.s4kRefreshed = true;
+          try { await user.getIdToken(true); } catch (e) { /* fără internet */ }
+          return check(user);
+        }
+        if (!ok) return noAccessScreen(auth, user, () => { user.s4kRefreshed = false; return check(auth.currentUser); }, fs);
       }
       me = { uid: user.uid, email, owner: email === OWNER, tr, role, kids };
       hidePanel();
