@@ -22,6 +22,31 @@ service cloud.firestore {
       allow write: if isOwner();
     }
 
+    function myEmail() { return request.auth.token.email.lower(); }
+    function parentDoc() { return /databases/$(database)/documents/parents/$(myEmail()); }
+
+    // Părinți: președintele leagă emailul fiecărui părinte de copiii lui. Părintele își citește doar propria fișă.
+    match /parents/{email} {
+      allow read: if isOwner() || (signedIn() && myEmail() == email);
+      allow write: if isOwner();
+    }
+
+    // Cereri de acces trimise de părinți: fiecare poate scrie doar cererea cu propriul email.
+    match /requests/{email} {
+      allow read, delete: if isOwner() || (signedIn() && myEmail() == email);
+      allow create, update: if signedIn() && myEmail() == email
+        && request.resource.data.keys().hasOnly(['e', 'name', 'ph', 't'])
+        && request.resource.data.e == email
+        && request.resource.data.name is string && request.resource.data.name.size() <= 200
+        && request.resource.data.ph is string && request.resource.data.ph.size() <= 40;
+    }
+
+    // Rezumat pe copil (prezențe și abonament), făcut de aplicație. Părintele citește doar copiii lui.
+    match /pk/{id} {
+      allow read: if allowed() || (signedIn() && exists(parentDoc()) && id in get(parentDoc()).data.kids);
+      allow write: if allowed();
+    }
+
     // Doar președintele: plăți, contacte părinți, mesaje trimise.
     match /payments/{id} { allow read, write: if isOwner(); }
     match /contacts/{id} { allow read, write: if isOwner(); }

@@ -42,7 +42,7 @@ const roErr = (e) => {
 function loginScreen(auth, mode) {
   const signup = mode === 'signup';
   showPanel(`<h1>${signup ? 'Cont nou' : 'Autentificare'}</h1>
-    <p class="auth-note">${signup ? 'Folosește emailul pe care l-a adăugat președintele clubului.' : 'Intră cu emailul și parola ta.'}</p>
+    <p class="auth-note">${signup ? 'Antrenorii folosesc emailul adăugat de președinte. Părinții își fac cont cu emailul lor și cer acces la copil.' : 'Intră cu emailul și parola ta.'}</p>
     <label>Email<input id="a-em" type="email" autocomplete="username" inputmode="email" autocapitalize="off"></label>
     <label>Parolă<input id="a-pw" type="password" autocomplete="${signup ? 'new-password' : 'current-password'}"></label>
     <div id="a-err" class="auth-err" role="alert"></div>
@@ -90,11 +90,32 @@ function verifyScreen(auth, user) {
   $p('#a-out').onclick = () => signOut(auth);
 }
 
-function noAccessScreen(auth, user, recheck) {
+function noAccessScreen(auth, user, recheck, fs) {
+  const email = String(user.email || '').toLowerCase();
   showPanel(`<h1>Nu ai acces încă</h1>
-    <p class="auth-note">Cere președintelui să adauge emailul <b>${esc(user.email)}</b> în Setări, la „Acces pentru antrenori”. Apoi apasă butonul de mai jos.</p>
-    <button id="a-ck" class="btn p">Verifică din nou</button>
+    <p class="auth-note"><b>Ești părinte?</b> Scrie numele copilului și telefonul tău, apoi trimite cererea. Președintele o verifică și o aprobă.</p>
+    <label>Numele copilului<input id="a-kid" autocomplete="off" maxlength="120"></label>
+    <label>Telefonul tău<input id="a-ph" type="tel" inputmode="tel" autocomplete="tel" maxlength="30"></label>
+    <div id="a-err" class="auth-err" role="status"></div>
+    <button id="a-req" class="btn p">Trimite cererea</button>
+    <button id="a-ck" class="btn">Verifică din nou</button>
+    <p class="auth-note"><b>Ești antrenor?</b> Cere președintelui să adauge emailul <b>${esc(user.email)}</b> în Setări, la „Acces pentru antrenori”.</p>
     <div class="auth-links"><button id="a-out" class="lnk">Ieșire</button></div>`);
+  const say = (t, ok) => { const e = $p('#a-err'); if (e) { e.textContent = t || ''; e.style.color = ok ? 'var(--ok)' : ''; } };
+  getDoc(doc(fs, 'requests', email)).then(s => {
+    if (s.exists()) say('Ai trimis deja o cerere pentru ' + ((s.data() || {}).name || 'copil') + '. Așteaptă aprobarea, apoi apasă „Verifică din nou”.', true);
+  }).catch(() => { });
+  $p('#a-req').onclick = async () => {
+    const name = clean($p('#a-kid').value), ph = clean($p('#a-ph').value);
+    if (!name) return say('Scrie numele copilului.');
+    if (ph.replace(/\D/g, '').length < 9) return say('Scrie un număr de telefon valid.');
+    $p('#a-req').disabled = true;
+    try {
+      await setDoc(doc(fs, 'requests', email), { e: email, name: name.slice(0, 200), ph: ph.slice(0, 40), t: Date.now() });
+      say('Cererea a fost trimisă. Când președintele o aprobă, apasă „Verifică din nou”.', true);
+    } catch (e) { say('Nu s-a putut trimite. Încearcă din nou.'); }
+    const bt = $p('#a-req'); if (bt) bt.disabled = false;
+  };
   $p('#a-ck').onclick = recheck;
   $p('#a-out').onclick = () => signOut(auth);
 }
@@ -116,13 +137,19 @@ function startFirebase() {
       if (!user) return loginScreen(auth, 'login');
       if (!user.emailVerified) return verifyScreen(auth, user);
       const email = String(user.email || '').toLowerCase();
-      let tr = '';
+      let tr = '', role = '', kids = [];
       if (email !== OWNER) {
         let ok = false;
         try { const s = await getDoc(doc(fs, 'access', email)); ok = s.exists(); tr = ok ? String((s.data() || {}).tr || '') : ''; } catch (e) { ok = false; }
-        if (!ok) return noAccessScreen(auth, user, () => check(auth.currentUser));
+        if (!ok) {
+          try {
+            const p = await getDoc(doc(fs, 'parents', email));
+            if (p.exists()) { ok = true; role = 'parent'; kids = ((p.data() || {}).kids || []).map(String); }
+          } catch (e) { /* nu e părinte */ }
+        }
+        if (!ok) return noAccessScreen(auth, user, () => check(auth.currentUser), fs);
       }
-      me = { uid: user.uid, email, owner: email === OWNER, tr };
+      me = { uid: user.uid, email, owner: email === OWNER, tr, role, kids };
       hidePanel();
       resolve(me);
     };
@@ -136,7 +163,10 @@ function startFirebase() {
     }),
     doc: (path) => {
       const ref = doc(fs, ...path.split('/'));
-      return { set: d => setDoc(ref, d), delete: () => deleteDoc(ref) };
+      return {
+        set: d => setDoc(ref, d), delete: () => deleteDoc(ref),
+        onSnapshot: (ok, bad) => onSnapshot(ref, snap => ok(snap.exists() ? { id: snap.id, data: () => snap.data() } : null), bad)
+      };
     }
   };
 
@@ -164,7 +194,7 @@ function startDemo() {
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* ignorat */ } };
   const emit = c => (listeners[c] || []).forEach(f => f());
   const q = new URLSearchParams(location.search);
-  const me = { uid: q.get('uid') || 'demo-uid', email: q.get('as') === 'trainer' ? 'antrenor@example.com' : 'owner@example.com', owner: q.get('as') !== 'trainer', tr: q.get('tr') || '' };
+  const me = { uid: q.get('uid') || 'demo-uid', email: q.get('as') === 'trainer' ? 'antrenor@example.com' : 'owner@example.com', owner: q.get('as') !== 'trainer' && q.get('as') !== 'parent', tr: q.get('tr') || '', role: q.get('as') === 'parent' ? 'parent' : '', kids: (q.get('kids') || '').split(',').filter(Boolean) };
   const db = {
     collection: (c) => ({
       onSnapshot: (ok) => {
@@ -175,6 +205,10 @@ function startDemo() {
     doc: (path) => {
       const [c, id] = path.split('/');
       return {
+        onSnapshot: (ok) => {
+          const f = () => { const d = (store[c] || {})[id]; ok(d ? { id, data: () => JSON.parse(JSON.stringify(d)) } : null); };
+          (listeners[c] = listeners[c] || []).push(f); setTimeout(f, 0);
+        },
         set: async d => { (store[c] = store[c] || {})[id] = JSON.parse(JSON.stringify(d)); persist(); emit(c); },
         delete: async () => { if (store[c]) delete store[c][id]; persist(); emit(c); }
       };
@@ -233,7 +267,7 @@ const be = CFG.demo ? startDemo() : startFirebase();
 window.claude = {
   use: async (name) => {
     if (name === 'db') { await be.ready; return be.db; }
-    if (name === 'user') { const m = await be.ready; return { isOwner: async () => m.owner, id: async () => m.uid, trainer: async () => m.tr || '' }; }
+    if (name === 'user') { const m = await be.ready; return { isOwner: async () => m.owner, id: async () => m.uid, trainer: async () => m.tr || '', role: async () => m.role || '', kids: async () => m.kids || [] }; }
     if (name === 'downloads') return downloads;
     return null;
   }

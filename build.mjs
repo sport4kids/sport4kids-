@@ -38,7 +38,7 @@ js = js.replace(oldAcc, () => `  <h2>Acces pentru antrenori</h2><div class="card
   <h2>Mutare date</h2><div class="card"><div class="note">Importă fișierul cu datele de până acum. Datele din fișier înlocuiesc înregistrările cu aceleași coduri.</div><textarea id="imp-text" rows="4" class="full" placeholder="Sau lipește aici textul din fișier" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-top:8px"></textarea><div class="row wr" style="margin-top:8px"><input id="imp-file" type="file" accept=".json,application/json" class="grow"><button class="btn p" data-act="impdata">Importă</button></div><div id="imp-out" class="note" role="status">`);
 
 // 3b) antrenorul vede doar grupele lui
-for (const [a, b] of JSON.parse(fs.readFileSync(src('patches2.json'), 'utf8'))) rep(a, b);
+for (const f of ['patches2.json', 'patches3.json']) for (const [a, b] of JSON.parse(fs.readFileSync(src(f), 'utf8'))) rep(a, b);
 
 // 4) texte care vorbeau despre Claude / Share
 rep("Invită antrenorii din meniul Share al aplicației.", "Adaugă emailurile antrenorilor la Acces pentru antrenori.");
