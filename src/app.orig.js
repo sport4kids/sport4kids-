@@ -259,8 +259,8 @@ function gcard(id, g, mode) {
   const np = ms.filter(m => isPresent(m, U.date, id)).length;
   const sub = [locName(g.loc), trNames(g)].filter(Boolean).join(', ');
   const timed = g.d >= 0 && g.h;
-  const title = timed ? g.h : gname(g);
-  const second = timed ? ZILE[g.d] + (g.lb ? ', ' + g.lb : '') : '';
+  const title = g.lb || (timed ? g.h : gname(g));
+  const second = timed ? (g.lb ? ZILE[g.d] + ' ' + g.h : ZILE[g.d]) : '';
   const right = mode === 'seats'
     ? `<b>${ms.length}</b> / ${g.cap}<span class="mute sm blk">locuri</span>`
     : `<b>${np}</b> / ${ms.length}<span class="mute sm blk">prezenți</span>`;
@@ -274,7 +274,7 @@ function groupForm(g, ctx) {
     <label>Locația<select id="ge-loc" data-keep="${ctx}">${selOpts(S.locations, g.loc, 'Fără locație')}</select></label>
     <label>Primul antrenor<select id="ge-tr" data-keep="${ctx}">${selOpts(S.trainers, g.tr, 'Fără antrenor')}</select></label>
     <label>Al doilea antrenor, opțional<select id="ge-tr2" data-keep="${ctx}">${selOpts(S.trainers, g.tr2, 'Fără al doilea antrenor')}</select></label>
-    <label>Denumire, opțional<input id="ge-lb" value="${esc(g.lb)}" placeholder="de ex. începători" autocomplete="off" data-keep="${ctx}"></label>
+    <label>Titlul grupei, opțional<input id="ge-lb" value="${esc(g.lb)}" placeholder="de ex. Performanță sau Începători 1" maxlength="60" autocomplete="off" data-keep="${ctx}"></label>
     <label>Locuri<input type="number" id="ge-cap" min="1" value="${g.cap}" inputmode="numeric" data-keep="${ctx}"></label>
   </div>`;
 }
@@ -308,12 +308,12 @@ function vGroup(owner) {
   const np = ms.filter(m => isPresent(m, U.date, gid)).length;
   const free = Object.keys(S.members).filter(m => !S.members[m].g.includes(gid)).sort(byName);
   const dl = parseD(U.date).toLocaleDateString('ro-RO', { weekday: 'long', day: 'numeric', month: 'long' });
-  const sub = [locName(g.loc), trNames(g)].filter(Boolean).join(', ');
+  const sub = [g.lb && g.d >= 0 && g.h ? ZILE[g.d] + ' ' + g.h : '', locName(g.loc), trNames(g)].filter(Boolean).join(', ');
   const rows = ms.map(id => {
     const i = info(id), on = isPresent(id, U.date, gid), e = esc(id);
     return `<div class="card row">${whoHtml(id, i)}<div class="col"><button class="btn big-btn${on ? ' on' : ''}" aria-pressed="${on}" data-act="tog" data-id="${e}">${on ? '✓ Prezent' : 'Prezent'}</button><button class="lnk" data-act="rmm" data-id="${e}">${U.conf === 'r' + id ? 'Sigur? Scoate' : 'Scoate din grupă'}</button></div></div>`;
   }).join('');
-  return `<div class="row"><button class="btn" data-act="back">Înapoi</button><div class="grow"><h2>${esc(gname(g))}</h2>${sub ? `<div class="mute sm">${esc(sub)}</div>` : ''}</div></div>
+  return `<div class="row"><button class="btn" data-act="back">Înapoi</button><div class="grow"><h2>${esc(g.lb || gname(g))}</h2>${sub ? `<div class="mute sm">${esc(sub)}</div>` : ''}</div></div>
   <div class="card"><div class="row wr"><input type="date" id="dt" value="${U.date}" aria-label="Data" data-chg="date"><button class="btn" data-act="today">Azi</button></div><div class="mute sm" style="margin-top:8px">${esc(dl)}: ${np} din ${ms.length} prezenți</div></div>
   ${rows || '<p class="empty">Nicio persoană în grupă. Adaugă prima mai jos.</p>'}
   <div class="card"><div class="row"><input id="am" class="grow" list="dlm" placeholder="Nume copil" autocomplete="off" data-keep="g${esc(gid)}" data-go="aa"><button id="aa" class="btn p" data-act="addm">Adaugă</button></div><datalist id="dlm">${free.map(x => `<option value="${esc(S.members[x].name)}">`).join('')}</datalist><div class="note">Scrie un nume nou sau alege unul existent. Locuri ocupate: ${ms.length} din ${g.cap}.</div></div>
