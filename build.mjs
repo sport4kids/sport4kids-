@@ -88,7 +88,7 @@ css += `
 `;
 fs.writeFileSync(path.join(out, 'style.css'), css);
 
-for (const f of ['logo.png', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'manifest.webmanifest', 'sw.js', 'config.js', '.nojekyll']) {
+for (const f of ['logo.png', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'manifest.webmanifest', 'sw.js', 'config.js', '.nojekyll', 'contract.html', 'contract.pdf']) {
   fs.copyFileSync(src(f), path.join(out, f));
 }
 console.log('Gata: ' + fs.readdirSync(out).join(', '));
